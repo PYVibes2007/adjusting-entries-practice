@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjusting Entries Practice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10403B;
+            --primary-light: #127369;
+            --card-bg: #ffffff;
+            --border: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --error: #dc3545;
+            --success: #28a745;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #f8f6f1 0%, #ece8dd 100%);
+            color: #212529;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Trial Balance Sidebar */
+        .trial-balance-sidebar {
+            width: 40%;
+            flex-shrink: 0;
+            background-color: white;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .trial-balance-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .trial-balance-header div {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #10403B;
+        }
+
+        .trial-balance-table {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 50% 25% 25%;
+            background: linear-gradient(135deg, #10403B 0%, #127369 100%);
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table-header-cell {
+            padding: 12px;
+            font-weight: 600;
+            border-right: 1px solid #dee2e6;
+            color: white;
+        }
+
+        .table-header-cell.text-right {
+            text-align: right;
+        }
+
+        .table-header-cell:last-child {
+            border-right: none;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 50% 25% 25%;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .table-cell {
+            padding: 8px;
+            font-size: 14px;
+            border-right: 1px solid #dee2e6;
+        }
+
+        .table-cell:last-child {
+            border-right: none;
+        }
+
+        .table-cell.text-right {
+            text-align: right;
+        }
+
+        .total-row {
+            font-weight: 600;
+            border-top: 2px solid #212529;
+        }
+
+        .total-row.table-row:last-child {
+            border-bottom: 4px double #212529 !important;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-family: 'Merriweather', serif;
+            text-align: center;
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 32px;
+            color: #10403B;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .instructions-header {
+            font-family: 'Merriweather', serif;
+            background: linear-gradient(135deg, #10403B 0%, #127369 100%);
+            color: white;
+            padding: 12px 24px;
+            margin: -24px -24px 20px -24px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .transaction-header {
+            font-family: 'Merriweather', serif;
+            background: linear-gradient(135deg, #10403B 0%, #127369 100%);
+            color: white;
+            padding: 12px 24px;
+            margin: -24px -24px 20px -24px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .instructions-text {
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .additional-accounts-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 24px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .accounts-grid li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .accounts-grid li:before {
+            content: "•";
+            color: #127369;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .transaction-description {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* Journal Entry Section */
+        .journal-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-family: 'Merriweather', serif;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 16px;
+            color: #10403B;
+            text-align: center;
+        }
+
+        /* Journal Entry Form */
+        .journal-entry {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px var(--shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .journal-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .journal-table thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .journal-table th {
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+        }
+
+        .journal-table th:first-child,
+        .journal-table td:first-child {
+            width: 60%;
+        }
+
+        .journal-table th:nth-child(2),
+        .journal-table td:nth-child(2) {
+            width: 20%;
+        }
+
+        .journal-table th:nth-child(3),
+        .journal-table td:nth-child(3) {
+            width: 20%;
+        }
+
+        .journal-table th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .journal-table th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .journal-table tbody tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .journal-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .journal-table td {
+            padding: 0.5rem 0.75rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 64, 59, 0.1);
+        }
+
+        input.error {
+            border-color: var(--error);
+            background-color: #fff5f5;
+        }
+
+        input.correct {
+            border-color: var(--success);
+            background-color: #f0fff4;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            padding-top: 16px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 160px;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10403B 0%, #127369 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0d332f 0%, #0f5d56 100%);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #212529;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #10403B 0%, #127369 100%);
+            color: white;
+            border-color: #127369;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 48px;
+            max-width: 500px;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.05) 10px, rgba(255,255,255,.05) 20px),
+                repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(0,0,0,.05) 10px, rgba(0,0,0,.05) 20px);
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        .modal-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 72px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.3));
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .modal h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 32px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        .modal p {
+            font-size: 18px;
+            color: #6c757d;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #10403B;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .trial-balance-sidebar {
+                width: 100%;
+                max-height: 400px;
+            }
+
+            .main-content {
+                padding: 16px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Tablet adjustments */
+            .trial-balance-sidebar {
+                max-height: 300px;
+                padding: 16px;
+            }
+
+            .main-content {
+                padding: 12px;
+            }
+
+            .page-title {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .card {
+                padding: 16px;
+                margin-bottom: 20px;
+            }
+
+            .instructions-header {
+                margin: -16px -16px 16px -16px;
+                padding: 10px 16px;
+                font-size: 16px;
+            }
+
+            .transaction-header {
+                margin: -16px -16px 16px -16px;
+                padding: 10px 16px;
+                font-size: 16px;
+            }
+
+            .accounts-grid {
+                gap: 2px 16px;
+            }
+
+            .accounts-grid li {
+                font-size: 13px;
+            }
+
+            .table-header-cell,
+            .journal-header-cell {
+                padding: 10px 8px;
+                font-size: 14px;
+            }
+
+            .table-cell {
+                padding: 6px 8px;
+                font-size: 13px;
+            }
+
+            .journal-cell {
+                padding: 8px;
+            }
+
+            input {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+
+            .btn {
+                padding: 10px 24px;
+                font-size: 15px;
+                min-width: 140px;
+            }
+
+            .button-group {
+                gap: 12px;
+            }
+
+            .modal {
+                padding: 32px 24px;
+                margin: 0 20px;
+            }
+
+            .modal-icon {
+                font-size: 56px;
+            }
+
+            .modal h2 {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Mobile phone adjustments */
+            .trial-balance-sidebar {
+                max-height: 250px;
+                padding: 12px;
+            }
+
+            .main-content {
+                padding: 8px;
+            }
+
+            .page-title {
+                font-size: 20px;
+                margin-bottom: 16px;
+            }
+
+            .card {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+
+            .instructions-header {
+                margin: -12px -12px 12px -12px;
+                padding: 8px 12px;
+                font-size: 15px;
+            }
+
+            .transaction-header {
+                margin: -12px -12px 12px -12px;
+                padding: 8px 12px;
+                font-size: 15px;
+            }
+
+            .instructions-text {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+
+            .additional-accounts-title {
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+
+            .accounts-grid {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+
+            .accounts-grid li {
+                font-size: 12px;
+            }
+
+            .transaction-description {
+                font-size: 15px;
+            }
+
+            .section-title {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+
+            /* Make table responsive with smaller columns */
+            .table-header,
+            .table-row {
+                grid-template-columns: 50% 25% 25%;
+            }
+
+            .journal-header,
+            .journal-row {
+                grid-template-columns: 50% 25% 25%;
+            }
+
+            .table-header-cell,
+            .journal-header-cell {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+
+            .table-cell {
+                padding: 5px 6px;
+                font-size: 11px;
+            }
+
+            .journal-cell {
+                padding: 6px;
+            }
+
+            input {
+                padding: 5px 8px;
+                font-size: 12px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+                width: 100%;
+                min-width: unset;
+            }
+
+            .modal {
+                padding: 24px 16px;
+                margin: 0 10px;
+                max-width: calc(100% - 20px);
+            }
+
+            .modal-icon {
+                font-size: 48px;
+                margin-bottom: 16px;
+            }
+
+            .modal h2 {
+                font-size: 22px;
+                margin-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Trial Balance Sidebar -->
+        <div class="trial-balance-sidebar">
+            <div class="trial-balance-header">
+                <div>Summerbell Inc</div>
+                <div>Unadjusted Trial Balance</div>
+                <div>December 31, 20Y1</div>
+            </div>
+
+            <div class="trial-balance-table">
+                <div class="table-header">
+                    <div class="table-header-cell">Account Title</div>
+                    <div class="table-header-cell text-right">Debit</div>
+                    <div class="table-header-cell text-right">Credit</div>
+                </div>
+                <div id="trial-balance-body"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-wrapper">
+                <h1 class="page-title">Adjusting Entries Practice</h1>
+
+                <div class="card">
+                    <div class="instructions-header">Instructions</div>
+                    <p class="instructions-text">
+                        Practice journalizing one adjusting entry at a time. Use the following additional accounts and the unadjusted trial balance when necessary.
+                    </p>
+                    <div class="additional-accounts-title">Additional Accounts:</div>
+                    <ul class="accounts-grid">
+                        <li>Salaries Payable</li>
+                        <li>Rent Revenue</li>
+                        <li>Insurance Expense</li>
+                        <li>Depreciation Expense-Building</li>
+                        <li>Depreciation Expense-Equipment</li>
+                        <li>Interest Expense</li>
+                        <li>Supplies Expense</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="transaction-header">Transaction</div>
+                    <p class="transaction-description" id="transaction-description"></p>
+                </div>
+
+                <div class="journal-section">
+                    <h2 class="section-title">Journal Entry</h2>
+                    <div class="journal-entry">
+                        <table class="journal-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Debit</th>
+                                    <th>Credit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="journal-entry-rows"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="checkAnswers()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Check Answers
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadNewTransaction()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        New Transaction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="celebration-modal">
+        <div class="modal">
+            <canvas id="confetti-canvas"></canvas>
+            <div class="modal-content">
+                <div class="modal-icon">🎉</div>
+                <h2>Excellent Job!</h2>
+                <button class="btn btn-primary" onclick="closeModal()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Trial Balance Data
+        const TRIAL_BALANCE = [
+            { name: 'Cash', debit: '12,500', credit: '' },
+            { name: 'Accounts Receivable', debit: '38,400', credit: '' },
+            { name: 'Prepaid Insurance', debit: '7,200', credit: '' },
+            { name: 'Supplies', debit: '1,980', credit: '' },
+            { name: 'Land', debit: '112,500', credit: '' },
+            { name: 'Building', debit: '150,250', credit: '' },
+            { name: 'Accumulated Depreciation-Building', debit: '', credit: '87,550' },
+            { name: 'Equipment', debit: '185,300', credit: '' },
+            { name: 'Accumulated Depreciation-Equipment', debit: '', credit: '97,950' },
+            { name: 'Accounts Payable', debit: '', credit: '12,150' },
+            { name: 'Unearned Rent', debit: '', credit: '6,750' },
+            { name: 'Unearned Fees Income', debit: '', credit: '5,000' },
+            { name: 'Interest Payable', debit: '', credit: '800' },
+            { name: 'Note Payable', debit: '', credit: '50,000' },
+            { name: 'Izzy Summerbell, Capital', debit: '', credit: '221,000' },
+            { name: 'Izzy Summerbell, Drawing', debit: '15,000', credit: '' },
+            { name: 'Fees Earned', debit: '', credit: '324,600' },
+            { name: 'Salaries Expense', debit: '193,370', credit: '' },
+            { name: 'Utilities Expense', debit: '42,375', credit: '' },
+            { name: 'Advertising Expense', debit: '22,800', credit: '' },
+            { name: 'Repairs Expense', debit: '17,250', credit: '' },
+            { name: 'Miscellaneous Expense', debit: '6,875', credit: '' },
+        ];
+
+        // Transactions Data
+        const TRANSACTIONS = [
+            {
+                id: '1',
+                description: 'Unexpired insurance at December 31, $1,800.',
+                entries: [
+                    { account: 'Insurance Expense', debit: 5400 },
+                    { account: 'Prepaid Insurance', credit: 5400 },
+                ],
+            },
+            {
+                id: '2',
+                description: 'Supplies on hand at December 31, $300.',
+                entries: [
+                    { account: 'Supplies Expense', debit: 1680 },
+                    { account: 'Supplies', credit: 1680 },
+                ],
+            },
+            {
+                id: '3',
+                description: 'Depreciation of building for the year, $7,500.',
+                entries: [
+                    { account: 'Depreciation Expense-Building', debit: 7500 },
+                    { account: 'Accumulated Depreciation-Building', credit: 7500 },
+                ],
+            },
+            {
+                id: '4',
+                description: 'Depreciation of equipment for the year, $6,000.',
+                entries: [
+                    { account: 'Depreciation Expense-Equipment', debit: 6000 },
+                    { account: 'Accumulated Depreciation-Equipment', credit: 6000 },
+                ],
+            },
+            {
+                id: '5',
+                description: 'Rent unearned at December 31, $2,250.',
+                entries: [
+                    { account: 'Unearned Rent', debit: 4500 },
+                    { account: 'Rent Revenue', credit: 4500 },
+                ],
+            },
+            {
+                id: '6',
+                description: 'Accrued salaries and wages at December 31, $2,175.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 2175 },
+                    { account: 'Salaries Payable', credit: 2175 },
+                ],
+            },
+            {
+                id: '7',
+                description: 'Fees earned but unbilled on December 31, $12,700.',
+                entries: [
+                    { account: 'Accounts Receivable', debit: 12700 },
+                    { account: 'Fees Earned', credit: 12700 },
+                ],
+            },
+            {
+                id: '8',
+                description: 'Unearned fees of $1,500 have been earned at the end of the period.',
+                entries: [
+                    { account: 'Unearned Fees Income', debit: 1500 },
+                    { account: 'Fees Earned', credit: 1500 },
+                ],
+            },
+            {
+                id: '9',
+                description: 'Supplies used, $1,050.',
+                entries: [
+                    { account: 'Supplies Expense', debit: 1050 },
+                    { account: 'Supplies', credit: 1050 },
+                ],
+            },
+            {
+                id: '10',
+                description: 'Total salaries for a 5-day work week are $15,500 with wages paid weekly. The last day of the month ends on a Thursday. Accrue for salaries and wages expense.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 12400 },
+                    { account: 'Salaries Payable', credit: 12400 },
+                ],
+            },
+            {
+                id: '11',
+                description: 'Interest accrued, $195.',
+                entries: [
+                    { account: 'Interest Expense', debit: 195 },
+                    { account: 'Interest Payable', credit: 195 },
+                ],
+            },
+            {
+                id: '12',
+                description: 'A note payable for equipment was taken on December 1, 20Y1 for $50,000 with 5% interest for a 4-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 208 },
+                    { account: 'Interest Payable', credit: 208 },
+                ],
+            },
+            {
+                id: '13',
+                description: 'Unexpired insurance at December 31, $2,700.',
+                entries: [
+                    { account: 'Insurance Expense', debit: 4500 },
+                    { account: 'Prepaid Insurance', credit: 4500 },
+                ],
+            },
+            {
+                id: '14',
+                description: 'Supplies on hand at December 31, $150.',
+                entries: [
+                    { account: 'Supplies Expense', debit: 1830 },
+                    { account: 'Supplies', credit: 1830 },
+                ],
+            },
+            {
+                id: '15',
+                description: 'Earned fees on December 31 but unbilled for $3,600.',
+                entries: [
+                    { account: 'Accounts Receivable', debit: 3600 },
+                    { account: 'Fees Earned', credit: 3600 },
+                ],
+            },
+            {
+                id: '16',
+                description: 'A note payable for equipment was taken on December 1, 20Y1 for $35,000 with 10% interest for a 5-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 292 },
+                    { account: 'Interest Payable', credit: 292 },
+                ],
+            },
+            {
+                id: '17',
+                description: 'Rent unearned at December 31, $2,650.',
+                entries: [
+                    { account: 'Unearned Rent', debit: 4100 },
+                    { account: 'Rent Revenue', credit: 4100 },
+                ],
+            },
+            {
+                id: '18',
+                description: 'Total salaries for a 5-day work week are $20,800 with wages paid weekly. The last day of the month ends on a Wednesday. Accrue for salaries and wages expense.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 12480 },
+                    { account: 'Salaries Payable', credit: 12480 },
+                ],
+            },
+            {
+                id: '19',
+                description: 'A note payable for equipment was taken on November 1, 20Y1 for $20,000 with 7% interest for a 6-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 233 },
+                    { account: 'Interest Payable', credit: 233 },
+                ],
+            },
+            {
+                id: '20',
+                description: 'Total salaries for a 5-day work week are $24,650 with wages paid weekly. The last day of the month ends on a Tuesday. Accrue for salaries and wages expense.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 9860 },
+                    { account: 'Salaries Payable', credit: 9860 },
+                ],
+            },
+            {
+                id: '21',
+                description: 'December 31st, A note payable for equipment was taken on September 1, 20Y1 for $26,000 with 9% interest for a 6-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 780 },
+                    { account: 'Interest Payable', credit: 780 },
+                ],
+            },
+            {
+                id: '22',
+                description: 'Supplies on hand at December 31, $1,900.',
+                entries: [
+                    { account: 'Supplies Expense', debit: 80 },
+                    { account: 'Supplies', credit: 80 },
+                ],
+            },
+            {
+                id: '23',
+                description: 'Insurance used up as of December 31, $3,590.',
+                entries: [
+                    { account: 'Insurance Expense', debit: 3590 },
+                    { account: 'Prepaid Insurance', credit: 3590 },
+                ],
+            },
+            {
+                id: '24',
+                description: 'A note payable for equipment was taken on November 1, 20Y1 for $39,000 with 6% interest for a 6-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 390 },
+                    { account: 'Interest Payable', credit: 390 },
+                ],
+            },
+            {
+                id: '25',
+                description: 'A note payable for equipment was taken on October 1, 20Y1 for $33,900 with 10% interest for a 4-month period. No interest has been accrued to date. Accrue for interest expense, round to the nearest whole dollar.',
+                entries: [
+                    { account: 'Interest Expense', debit: 848 },
+                    { account: 'Interest Payable', credit: 848 },
+                ],
+            },
+            {
+                id: '26',
+                description: 'Total salaries for a 5-day work week are $20,600 with wages paid weekly. The last day of the month ends on a Tuesday. Accrue for salaries and wages expense.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 8240 },
+                    { account: 'Salaries Payable', credit: 8240 },
+                ],
+            },
+            {
+                id: '27',
+                description: 'Total salaries for a 5-day work week are $29,900 with wages paid weekly. The last day of the month ends on a Wednesday. Accrue for salaries and wages expense.',
+                entries: [
+                    { account: 'Salaries Expense', debit: 17940 },
+                    { account: 'Salaries Payable', credit: 17940 },
+                ],
+            },
+            {
+                id: '28',
+                description: 'Unearned rent at December 31 should reflect a balance of $1,300.',
+                entries: [
+                    { account: 'Unearned Rent', debit: 5450 },
+                    { account: 'Rent Revenue', credit: 5450 },
+                ],
+            },
+            {
+                id: '29',
+                description: 'Unearned fees income at December 31 should reflect a balance of $900.',
+                entries: [
+                    { account: 'Unearned Fees Income', debit: 4100 },
+                    { account: 'Fees Earned', credit: 4100 },
+                ],
+            },
+        ];
+
+        let currentTransaction = null;
+        let completedTransactions = new Set();
+        let availableTransactions = [...TRANSACTIONS];
+
+        // LocalStorage key
+        const STORAGE_KEY = 'adjusting_entries_progress';
+
+        // Load progress from localStorage
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    completedTransactions = new Set(data.completed || []);
+                }
+            } catch (e) {
+                console.log('Could not load progress:', e);
+            }
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            try {
+                const data = {
+                    completed: Array.from(completedTransactions),
+                    lastUpdated: new Date().toISOString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.log('Could not save progress:', e);
+            }
+        }
+
+        // Initialize app
+        function init() {
+            loadProgress();
+            renderTrialBalance();
+            loadNewTransaction();
+        }
+
+        // Render trial balance
+        function renderTrialBalance() {
+            const tbody = document.getElementById('trial-balance-body');
+            let html = '';
+
+            TRIAL_BALANCE.forEach(account => {
+                html += `
+                    <div class="table-row">
+                        <div class="table-cell">${account.name}</div>
+                        <div class="table-cell text-right">${account.debit}</div>
+                        <div class="table-cell text-right">${account.credit}</div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="table-row total-row">
+                    <div class="table-cell">Total</div>
+                    <div class="table-cell text-right">805,800</div>
+                    <div class="table-cell text-right">805,800</div>
+                </div>
+            `;
+
+            tbody.innerHTML = html;
+        }
+
+        // Load new transaction
+        function loadNewTransaction() {
+            if (availableTransactions.length === 0) {
+                completedTransactions.clear();
+                availableTransactions = [...TRANSACTIONS];
+                saveProgress();
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableTransactions.length);
+            currentTransaction = availableTransactions[randomIndex];
+            availableTransactions.splice(randomIndex, 1);
+
+            document.getElementById('transaction-description').textContent = currentTransaction.description;
+            renderJournalEntryRows();
+        }
+
+        // Render journal entry rows
+        function renderJournalEntryRows() {
+            const container = document.getElementById('journal-entry-rows');
+            const numRows = currentTransaction.entries.length;
+            
+            let html = '';
+            for (let i = 0; i < numRows; i++) {
+                html += `
+                    <tr>
+                        <td>
+                            <input type="text" id="account-${i}" placeholder="Account name" autocomplete="off">
+                        </td>
+                        <td>
+                            <input type="text" id="debit-${i}" placeholder="" oninput="formatNumber(this)" autocomplete="off">
+                        </td>
+                        <td>
+                            <input type="text" id="credit-${i}" placeholder="" oninput="formatNumber(this)" autocomplete="off">
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Format number with commas
+        function formatNumber(input) {
+            let value = input.value.replace(/,/g, '');
+            if (value && !isNaN(value)) {
+                input.value = Number(value).toLocaleString();
+            }
+        }
+
+        // Normalize functions
+        function normalizeAccountName(name) {
+            return name.trim().toLowerCase();
+        }
+
+        function normalizeAmount(amount) {
+            return parseFloat(amount.replace(/,/g, '')) || 0;
+        }
+
+        // Check answers
+        function checkAnswers() {
+            const numRows = currentTransaction.entries.length;
+            let userEntries = [];
+            
+            for (let i = 0; i < numRows; i++) {
+                const account = document.getElementById(`account-${i}`).value;
+                const debit = document.getElementById(`debit-${i}`).value;
+                const credit = document.getElementById(`credit-${i}`).value;
+                
+                userEntries.push({ account, debit, credit });
+            }
+
+            const validation = validateJournalEntry(userEntries, currentTransaction);
+            
+            // Apply styling to inputs
+            for (let i = 0; i < numRows; i++) {
+                const accountInput = document.getElementById(`account-${i}`);
+                const debitInput = document.getElementById(`debit-${i}`);
+                const creditInput = document.getElementById(`credit-${i}`);
+                
+                // Reset classes
+                accountInput.classList.remove('error', 'correct');
+                debitInput.classList.remove('error', 'correct');
+                creditInput.classList.remove('error', 'correct');
+                
+                // Apply error or correct classes
+                const hasError = validation.fieldErrors.some(e => e.rowIndex === i);
+                const accountHasError = validation.fieldErrors.some(e => e.rowIndex === i && e.field === 'account');
+                const debitHasError = validation.fieldErrors.some(e => e.rowIndex === i && e.field === 'debit');
+                const creditHasError = validation.fieldErrors.some(e => e.rowIndex === i && e.field === 'credit');
+                
+                if (accountHasError) {
+                    accountInput.classList.add('error');
+                } else if (!hasError && accountInput.value.trim()) {
+                    accountInput.classList.add('correct');
+                }
+                
+                if (debitHasError) {
+                    debitInput.classList.add('error');
+                } else if (!hasError && debitInput.value.trim()) {
+                    debitInput.classList.add('correct');
+                }
+                
+                if (creditHasError) {
+                    creditInput.classList.add('error');
+                } else if (!hasError && creditInput.value.trim()) {
+                    creditInput.classList.add('correct');
+                }
+            }
+
+            if (validation.isCorrect) {
+                completedTransactions.add(currentTransaction.id);
+                saveProgress();
+                showModal();
+            }
+        }
+
+        // Validate journal entry
+        function validateJournalEntry(userEntries, correctTransaction) {
+            const errors = [];
+            const fieldErrors = [];
+            
+            const userEntriesMap = new Map();
+            
+            userEntries.forEach((entry, i) => {
+                if (!entry.account.trim() && !entry.debit.trim() && !entry.credit.trim()) return;
+                
+                const normalizedAccount = normalizeAccountName(entry.account);
+                const debitValue = normalizeAmount(entry.debit);
+                const creditValue = normalizeAmount(entry.credit);
+                
+                if (debitValue && creditValue) {
+                    fieldErrors.push({ rowIndex: i, field: 'debit' });
+                    fieldErrors.push({ rowIndex: i, field: 'credit' });
+                }
+                
+                if (!debitValue && !creditValue) {
+                    fieldErrors.push({ rowIndex: i, field: 'debit' });
+                    fieldErrors.push({ rowIndex: i, field: 'credit' });
+                }
+                
+                userEntriesMap.set(normalizedAccount, { debit: debitValue, credit: creditValue, rowIndex: i });
+            });
+            
+            correctTransaction.entries.forEach(correctEntry => {
+                const normalizedAccount = normalizeAccountName(correctEntry.account);
+                const userEntry = userEntriesMap.get(normalizedAccount);
+                
+                if (!userEntry) {
+                    errors.push(`Missing account: ${correctEntry.account}`);
+                    return;
+                }
+                
+                if (correctEntry.debit && userEntry.debit !== correctEntry.debit) {
+                    fieldErrors.push({ rowIndex: userEntry.rowIndex, field: 'debit' });
+                }
+                
+                if (correctEntry.credit && userEntry.credit !== correctEntry.credit) {
+                    fieldErrors.push({ rowIndex: userEntry.rowIndex, field: 'credit' });
+                }
+                
+                if (correctEntry.debit && userEntry.credit !== 0) {
+                    fieldErrors.push({ rowIndex: userEntry.rowIndex, field: 'credit' });
+                }
+                
+                if (correctEntry.credit && userEntry.debit !== 0) {
+                    fieldErrors.push({ rowIndex: userEntry.rowIndex, field: 'debit' });
+                }
+            });
+            
+            userEntriesMap.forEach((value, account) => {
+                const isCorrectAccount = correctTransaction.entries.some(
+                    entry => normalizeAccountName(entry.account) === account
+                );
+                if (!isCorrectAccount) {
+                    fieldErrors.push({ rowIndex: value.rowIndex, field: 'account' });
+                }
+            });
+            
+            return {
+                isCorrect: errors.length === 0 && fieldErrors.length === 0,
+                errors,
+                fieldErrors
+            };
+        }
+
+        // Modal functions
+        function showModal() {
+            document.getElementById('celebration-modal').classList.add('show');
+            startConfetti();
+        }
+
+        function closeModal() {
+            document.getElementById('celebration-modal').classList.remove('show');
+            stopConfetti();
+        }
+
+        // Confetti animation
+        let confettiParticles = [];
+        let confettiAnimationId = null;
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            // Create confetti particles
+            confettiParticles = [];
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#ffd93d', '#6c5ce7', '#a29bfe', '#fd79a8', '#fdcb6e'];
+            
+            for (let i = 0; i < 100; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 2,
+                    d: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 10,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.05,
+                    tiltAngle: 0
+                });
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                confettiParticles.forEach((particle, index) => {
+                    particle.tiltAngle += particle.tiltAngleIncremental;
+                    particle.y += (Math.cos(particle.d) + 3 + particle.r / 2) / 2;
+                    particle.x += Math.sin(particle.d);
+                    particle.tilt = Math.sin(particle.tiltAngle) * 15;
+
+                    if (particle.y > canvas.height) {
+                        particle.y = -10;
+                        particle.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.beginPath();
+                    ctx.lineWidth = particle.r / 2;
+                    ctx.strokeStyle = particle.color;
+                    ctx.moveTo(particle.x + particle.tilt + particle.r, particle.y);
+                    ctx.lineTo(particle.x + particle.tilt, particle.y + particle.tilt + particle.r);
+                    ctx.stroke();
+                });
+
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            }
+
+            animateConfetti();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            confettiParticles = [];
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
